@@ -41,11 +41,13 @@ namespace IMGBlibrary_Core.Support
                     if (padType1)
                     {
                         nonPaddedMipData = PaddingType1R8G8B8A8(mipData, paddedWidth);
+                        return nonPaddedMipData;
                     }
 
                     if (padType2)
                     {
                         nonPaddedMipData = PaddingType2R8G8B8A8(mipData, paddedWidth);  // not available
+                        return nonPaddedMipData;
                     }
                     break;
 
@@ -68,11 +70,13 @@ namespace IMGBlibrary_Core.Support
                 if (padType1)
                 {
                     nonPaddedMipData = PaddingType1BC(mipData, blockReadSize, bpp, paddedWidth); //not available
+                    return nonPaddedMipData;
                 }
 
                 if (padType2)
                 {
                     nonPaddedMipData = PaddingType2BC(mipData, blockReadSize, bpp, paddedWidth);
+                    return nonPaddedMipData;
                 }
             }
 
