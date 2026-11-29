@@ -86,7 +86,7 @@ namespace IMGBlibrary_Core.Unpack
             {
                 case 3:     // R8G8B8A8_Type3
                 case 4:     // R8G8B8A8
-                case 5:     // R8G8B8A8_Type5
+                case 5:     // R8_Type5
                     wPitchOrLinearSizeVal = ((uint)gtex.Width * 32 + 7) / 8;
                     break;
 

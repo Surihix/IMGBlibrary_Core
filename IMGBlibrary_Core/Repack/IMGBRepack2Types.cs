@@ -167,13 +167,13 @@ namespace IMGBlibrary_Core.Repack
             var headerBlockFileData = File.ReadAllBytes(imgHeaderBlockFile);
 
             var mipInfoTableSize = gtex.ImgTypeFlag == 1 ? (gtex.MipCount * 8) * 6 : gtex.MipCount * 8;
-            var mipInfoTableData = new byte[mipInfoTableSize];
+            var mipInfoTableData = new byte[mipInfoTableSize + 4];
 
             File.Delete(imgHeaderBlockFile);
 
             using (var newHeaderBlockStream = new FileStream(imgHeaderBlockFile, FileMode.Append, FileAccess.Write))
             {
-                newHeaderBlockStream.Write(headerBlockFileData, 0, (int)gtex.GTEXOffset + 24);
+                newHeaderBlockStream.Write(headerBlockFileData, 0, (int)gtex.GTEXOffset + 20);
                 newHeaderBlockStream.Write(mipInfoTableData, 0, mipInfoTableSize);
                 newHeaderBlockStream.PadStream(16);
             }
