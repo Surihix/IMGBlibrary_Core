@@ -14,9 +14,6 @@ namespace IMGBlibrary_Core.Support
                 return nonPaddedMipData;
             }
 
-            var bpp = 0;
-            var blockReadSize = 0;
-
             var paddedY = X360Helpers.MipHeight % 128;
             var paddedX = X360Helpers.MipWidth % 128;
 
@@ -52,37 +49,40 @@ namespace IMGBlibrary_Core.Support
                     break;
 
                 case ImageFormats.dxt1:
-                    bpp = 2;
-                    blockReadSize = 8;
+                    if (padType1)
+                    {
+                        nonPaddedMipData = PaddingType1BC1(mipData, paddedWidth);  //not available
+                        return nonPaddedMipData;
+                    }
+
+                    if (padType2)
+                    {
+                        nonPaddedMipData = PaddingType2BC1(mipData, paddedWidth);
+                        return nonPaddedMipData;
+                    }
                     break;
 
                 case ImageFormats.dxt3:
                 case ImageFormats.dxt5:
-                    bpp = 4;
-                    blockReadSize = 16;
+                    if (padType1)
+                    {
+                        nonPaddedMipData = PaddingType1BC2And3(mipData, paddedWidth); //not available
+                        return nonPaddedMipData;
+                    }
+
+                    if (padType2)
+                    {
+                        nonPaddedMipData = PaddingType2BC2And3(mipData, paddedWidth);
+                        return nonPaddedMipData;
+                    }
                     break;
-            }
-
-            var isBCFormat = gtex.ImgFormat == ImageFormats.dxt1 || gtex.ImgFormat == ImageFormats.dxt3 || gtex.ImgFormat == ImageFormats.dxt5;
-
-            if (isBCFormat)
-            {
-                if (padType1)
-                {
-                    nonPaddedMipData = PaddingType1BC(mipData, blockReadSize, bpp, paddedWidth); //not available
-                    return nonPaddedMipData;
-                }
-
-                if (padType2)
-                {
-                    nonPaddedMipData = PaddingType2BC(mipData, blockReadSize, bpp, paddedWidth);
-                    return nonPaddedMipData;
-                }
             }
 
             return nonPaddedMipData;
         }
 
+
+        #region R8G8B8A8 Padding
         private static byte[] PaddingType1R8G8B8A8(byte[] mipData, int paddedWidth)
         {
             var nonPaddedMipData = Array.Empty<byte>();
@@ -116,15 +116,18 @@ namespace IMGBlibrary_Core.Support
 
             return nonPaddedMipData;
         }
+        #endregion
 
-        private static byte[] PaddingType1BC(byte[] mipData, int blockReadSize, int bpp, int paddedWidth)
+
+        #region BC1 Padding
+        private static byte[] PaddingType1BC1(byte[] mipData, int paddedWidth)
         {
             var nonPaddedMipData = Array.Empty<byte>();
 
             return nonPaddedMipData;
         }
 
-        private static byte[] PaddingType2BC(byte[] mipData, int blockReadSize, int bpp, int paddedWidth)
+        private static byte[] PaddingType2BC1(byte[] mipData, int paddedWidth)
         {
             var nonPaddedMipData = Array.Empty<byte>();
 
@@ -132,36 +135,17 @@ namespace IMGBlibrary_Core.Support
             {
                 using (var nonPaddedDataStream = new MemoryStream())
                 {
-                    for (int y = 0; y < X360Helpers.MipHeight; y += bpp)
+                    for (int y = 0; y < X360Helpers.MipHeight; y += 4)
                     {
-                        for (int x = 0; x < X360Helpers.MipWidth; x += bpp)
+                        for (int x = 0; x < X360Helpers.MipWidth; x += 2)
                         {
-                            var dataToWrite = mipDataReader.ReadBytes(blockReadSize);
-
-                            var partialBlock = y + bpp > X360Helpers.MipHeight || x + bpp > X360Helpers.MipWidth;
-
-                            nonPaddedDataStream.Write(dataToWrite, 0, blockReadSize);
-
-                            for (int i = 0; i < bpp; i++)
-                            {
-                                if (partialBlock && y + i >= X360Helpers.MipHeight)
-                                {
-                                    break;
-                                }
-
-                                for (int j = 0; j < bpp; j++)
-                                {
-                                    if (partialBlock && x + j >= X360Helpers.MipWidth)
-                                    {
-                                        break;
-                                    }
-                                }
-                            }
+                            var dataToWrite = mipDataReader.ReadBytes(4);
+                            nonPaddedDataStream.Write(dataToWrite, 0, 4);
                         }
 
-                        for (int x = 0; x < paddedWidth; x += bpp)
+                        for (int x = 0; x < paddedWidth; x += 2)
                         {
-                            _ = mipDataReader.ReadBytes(blockReadSize);
+                            _ = mipDataReader.ReadBytes(4);
                         }
                     }
 
@@ -172,5 +156,46 @@ namespace IMGBlibrary_Core.Support
 
             return nonPaddedMipData;
         }
+        #endregion
+
+
+        #region BC2 and 3 Padding
+        private static byte[] PaddingType1BC2And3(byte[] mipData, int paddedWidth)
+        {
+            var nonPaddedMipData = Array.Empty<byte>();
+
+            return nonPaddedMipData;
+        }
+
+        private static byte[] PaddingType2BC2And3(byte[] mipData, int paddedWidth)
+        {
+            var nonPaddedMipData = Array.Empty<byte>();
+
+            using (var mipDataReader = new BinaryReader(new MemoryStream(mipData)))
+            {
+                using (var nonPaddedDataStream = new MemoryStream())
+                {
+                    for (int y = 0; y < X360Helpers.MipHeight; y += 4)
+                    {
+                        for (int x = 0; x < X360Helpers.MipWidth; x += 4)
+                        {
+                            var dataToWrite = mipDataReader.ReadBytes(16);
+                            nonPaddedDataStream.Write(dataToWrite, 0, 16);
+                        }
+
+                        for (int x = 0; x < paddedWidth; x += 4)
+                        {
+                            _ = mipDataReader.ReadBytes(16);
+                        }
+                    }
+
+                    nonPaddedDataStream.Seek(0, SeekOrigin.Begin);
+                    nonPaddedMipData = nonPaddedDataStream.ToArray();
+                }
+            }
+
+            return nonPaddedMipData;
+        }
+        #endregion
     }
 }
