@@ -45,7 +45,17 @@ namespace IMGBlibrary_Core.Repack
 
                 case 2:
                     gtex.ImgTypeFlag = 2;
-                    gtex.Depth = imageInfo.Depth;
+
+                    if (gtex.Version == 1)
+                    {
+                        gtex.UnkFlag = (byte)imageInfo.Depth;
+                        gtex.Depth = 8;
+                    }
+                    else
+                    {
+                        gtex.Depth = imageInfo.Depth;
+                    }
+                    
                     RepackVolumemap(imgHeaderBlockFile, currentDDSfile, gtex, imgbStream);
                     break;
             }
@@ -104,7 +114,7 @@ namespace IMGBlibrary_Core.Repack
                 imageInfo.Width = (ushort)ddsReader.ReadUInt32();
 
                 _ = ddsReader.BaseStream.Position += 4;
-                imageInfo.Depth = (byte)ddsReader.ReadUInt32();
+                imageInfo.Depth = (ushort)ddsReader.ReadUInt32();
                 imageInfo.MipCount = (byte)ddsReader.ReadUInt32();
 
                 _ = ddsReader.BaseStream.Position += 52;
@@ -190,6 +200,11 @@ namespace IMGBlibrary_Core.Repack
 
                 _ = headerBlockUpdater.BaseStream.Position = gtex.GTEXOffset + 7;
                 headerBlockUpdater.Write(gtex.MipCount);
+
+                if (gtex.Version == 1 && gtex.ImgTypeFlag == 2)
+                {
+                    headerBlockUpdater.Write(gtex.UnkFlag);
+                }
 
                 _ = headerBlockUpdater.BaseStream.Position = gtex.GTEXOffset + 9;
                 headerBlockUpdater.Write(gtex.ImgTypeFlag);

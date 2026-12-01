@@ -244,10 +244,21 @@ namespace IMGBlibrary_Core.Repack
                 var depth = ddsReader.ReadUInt32();
                 var mipCount = ddsReader.ReadUInt32();
 
-                if (gtex.ImgType == ImageTypes.volumemap && gtex.Depth != depth)
+                if (gtex.Version == 1)
                 {
-                    SharedMethods.DisplayLogMessage("Volume texture's depth count in the dds file, does not match with the original image's depth count. skipped repacking image.", true);
-                    return false;
+                    if (gtex.ImgType == ImageTypes.volumemap && gtex.UnkFlag != depth)
+                    {
+                        SharedMethods.DisplayLogMessage("Volume texture's depth count in the dds file, does not match with the original image's depth count. skipped repacking image.", true);
+                        return false;
+                    }
+                }
+                else
+                {
+                    if (gtex.ImgType == ImageTypes.volumemap && gtex.Depth != depth)
+                    {
+                        SharedMethods.DisplayLogMessage("Volume texture's depth count in the dds file, does not match with the original image's depth count. skipped repacking image.", true);
+                        return false;
+                    }
                 }
 
                 if (gtex.MipCount != mipCount)

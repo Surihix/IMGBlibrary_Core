@@ -5,7 +5,7 @@
         public byte ImgTypeFlag;
         public ushort Height;
         public ushort Width;
-        public byte Depth;
+        public ushort Depth;
         public byte MipCount;
         public byte PixelFormatFlag;
         public bool IsValid;
